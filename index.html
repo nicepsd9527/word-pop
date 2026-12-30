@@ -166,7 +166,7 @@
             <button class="btn btn-ghost" id="btn-replay" type="button">再玩一次</button>
             <button class="btn btn-ghost" id="btn-home-result" type="button">返回主页</button>
           </div>
-          <button class="btn btn-copy" id="btn-copy" type="button">复制炫耀文案</button>
+          <button class="btn btn-copy" id="btn-share" type="button">分享文案</button>
         </div>
       </div>
     </section>
@@ -200,7 +200,15 @@
     </div>
   </div>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <!-- 分享文案弹层 -->
+  <div class="overlay" id="overlay-share" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="share-title">
+      <h3 class="modal-title" id="share-title">分享文案</h3>
+      <p class="modal-sub">长按下方文字全选复制，去笔记里晒出你的战绩吧</p>
+      <textarea class="share-text" id="share-text" rows="4" readonly aria-label="分享文案"></textarea>
+      <button class="btn btn-primary btn-lg" id="btn-share-close" type="button">关闭</button>
+    </div>
+  </div>
 
   <script src="words.js"></script>
   <script src="game.js"></script>

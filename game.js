@@ -83,9 +83,11 @@
     btnPrimary: $('#btn-primary'),
     btnReplay: $('#btn-replay'),
     btnHomeResult: $('#btn-home-result'),
-    btnCopy: $('#btn-copy'),
+    btnShare: $('#btn-share'),
+    overlayShare: $('#overlay-share'),
+    shareText: $('#share-text'),
+    btnShareClose: $('#btn-share-close'),
     confettiLayer: $('#confetti-layer'),
-    toast: $('#toast'),
   };
 
   // ---------- 状态 ----------
@@ -238,14 +240,6 @@
 
   function openOverlay(node) { node.hidden = false; }
   function closeOverlay(node) { node.hidden = true; }
-
-  let toastTimer = null;
-  function showToast(msg) {
-    el.toast.textContent = msg;
-    el.toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => el.toast.classList.remove('show'), 2000);
-  }
 
   // ---------- 首页 ----------
   function renderHome() {
@@ -785,34 +779,11 @@
     return `【单词消消乐】${r.bookName}第 ${r.level} 关还差 ${r.pairsTotal - r.found} 对就过了，限时匹配英文单词真的会上头，来挑战试试？`;
   }
 
-  async function copyShareText() {
+  function openShareText() {
     const text = buildShareText();
     if (!text) return;
-    let ok = false;
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(text);
-        ok = true;
-      }
-    } catch (err) {
-      ok = false;
-    }
-    if (!ok) {
-      const ta = document.createElement('textarea');
-      ta.value = text;
-      ta.setAttribute('readonly', '');
-      ta.style.position = 'fixed';
-      ta.style.opacity = '0';
-      document.body.appendChild(ta);
-      ta.select();
-      try {
-        ok = document.execCommand('copy');
-      } catch (err) {
-        ok = false;
-      }
-      ta.remove();
-    }
-    showToast(ok ? '文案已复制，去小红书晒一晒吧' : '复制失败，请长按截图分享');
+    el.shareText.value = text;
+    openOverlay(el.overlayShare);
   }
 
   // ---------- 音效开关 ----------
@@ -842,6 +813,7 @@
     state.paused = false;
     closeOverlay(el.overlayPause);
     closeOverlay(el.overlayHowto);
+    closeOverlay(el.overlayShare);
     renderHome();
     showScreen('home');
   }
@@ -875,19 +847,28 @@
     });
     el.btnReplay.addEventListener('click', () => { ensureAudio(); sfx.click(); startLevel(state.level); });
     el.btnHomeResult.addEventListener('click', () => { sfx.click(); quitToHome(); });
-    el.btnCopy.addEventListener('click', () => { ensureAudio(); sfx.click(); copyShareText(); });
+    el.btnShare.addEventListener('click', () => { ensureAudio(); sfx.click(); openShareText(); });
+    el.btnShareClose.addEventListener('click', () => { sfx.click(); closeOverlay(el.overlayShare); });
+    el.overlayShare.addEventListener('click', (e) => {
+      if (e.target === el.overlayShare) closeOverlay(el.overlayShare);
+    });
 
     document.addEventListener('visibilitychange', () => {
       if (document.hidden && state.phase === 'playing' && !state.paused) pauseGame();
     });
 
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !el.overlayHowto.hidden) closeOverlay(el.overlayHowto);
+      if (e.key !== 'Escape') return;
+      if (!el.overlayShare.hidden) closeOverlay(el.overlayShare);
+      else if (!el.overlayHowto.hidden) closeOverlay(el.overlayHowto);
     });
   }
 
   // ---------- 启动 ----------
   function init() {
+    if (window.xhs && window.xhs.miniTool) {
+      document.documentElement.classList.add('xhs-env');
+    }
     renderHome();
     updateSoundUI();
     bindEvents();
