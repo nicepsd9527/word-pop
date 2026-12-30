@@ -782,7 +782,7 @@ button {
 .shape-4 .tile.sz-0 { font-size: 14.5px; }
 .shape-4 .tile.sz-1 { font-size: 12.5px; }
 .shape-4 .tile.sz-2 { font-size: 11px; }
-.shape-4 .tile.sz-3 { font-size: 9.5px; letter-spacing: 0; }
+.shape-4 .tile.sz-3 { font-size: 9px; letter-spacing: 0; }
 .shape-4 .tile-zh.sz-0 { font-size: 17px; }
 .shape-4 .tile-zh.sz-1 { font-size: 15px; }
 
@@ -1441,6 +1441,16 @@ button {
 .share-text:focus {
   outline: none;
   border-color: var(--red);
+}
+
+/* ---------- 窄屏微调 ---------- */
+@media (max-width: 374px) {
+  .shape-4 .tile {
+    padding-left: 2px;
+    padding-right: 2px;
+  }
+
+  .shape-4 .tile.sz-1 { font-size: 12px; }
 }
 
 /* ---------- 宽屏微调 ---------- */
